@@ -84,7 +84,7 @@ function getContentFromListFile(filepath) {
 
         if (result.length == 0) {
             console.error('\x1b[41m' + '错误： ' + '\x1b[0m' + '\x1b[31m' + filepath + '\x1b[0m' + '\x1b[41m' + ' 文件为空' + '\x1b[0m');
-            process.exit(0);
+            //process.exit(0);
         }
 
         return result;
