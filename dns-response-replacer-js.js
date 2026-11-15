@@ -535,7 +535,7 @@ function saveReplacedCache(type, name, data) {
 }
 
 function loadReplacedCache() {
-    const cachePath = __dirname + '/cache';
+    const cachePath = path.join(__dirname, 'cache');
 
     try {
         fs.accessSync(cachePath, constants.F_OK);
@@ -554,7 +554,7 @@ function loadReplacedCache() {
         }
     }
 
-    const filePath = path.join(__dirname + '/cache', 'cache.json');
+    const filePath = path.join(cachePath, 'cache.json');
 
     if (!fs.existsSync(filePath)) {
         console.log('Cache file not exists. Load empty cache');
