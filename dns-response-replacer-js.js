@@ -535,25 +535,46 @@ function saveReplacedCache(type, name, data) {
 }
 
 function loadReplacedCache() {
+    const constants = fs.constants;
     const cachePath = path.join(__dirname, 'cache');
 
+    let dirExists = true;
     try {
-        fs.accessSync(cachePath, constants.F_OK);
+        fs.statSync(cachePath);
     } catch (err) {
-        console.error('cachePath not exist, creating: ' + cachePath);
+        if (err.code === 'ENOENT') {
+            dirExists = false;
+            console.log('cachePath not exist, creating: ' + cachePath);
+        } else {
+            console.error('Check cache directory stat failed:', err.message);
+            throw err;
+        }
+    }
+
+    if (!dirExists) {
         try {
             fs.mkdirSync(cachePath, {
                 recursive: true,
                 mode: 0o777,
             });
-
-            fs.chmodSync(cachePath, 0o777);
+            try {
+                fs.chmodSync(cachePath, 0o777);
+            } catch (chmodErr) {
+                console.warn('chmod cache directory warning:', chmodErr.message);
+            }
         } catch (mkdirErr) {
             console.error('Failed to create cache directory:', mkdirErr);
             throw mkdirErr;
         }
     }
 
+    try {
+        fs.accessSync(cachePath, constants.R_OK | constants.W_OK | constants.X_OK);
+        console.log(`cachePath ${cachePath} permission check passed (R+W+X)`);
+    } catch (permErr) {
+        console.error(`cachePath ${cachePath} permission check failed:`, permErr.message);
+        throw new Error(`Cache directory permission error: ${permErr.message}`);
+    }
     const filePath = path.join(cachePath, 'cache.json');
 
     if (!fs.existsSync(filePath)) {
