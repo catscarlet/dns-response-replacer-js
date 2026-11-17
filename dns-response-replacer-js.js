@@ -8,6 +8,15 @@ const path = require('path');
 const schedule = require('node-schedule');
 const getSystemDnsServers = require('./libs/get-dns-servers.js');
 
+const CONFIG = {
+    port: 53,
+    host: '0.0.0.0',
+    timeout: 5000,
+    retryCount: 2,
+    disableIPV6: true,
+    disableCache: false,
+};
+
 let replacedCache = loadReplacedCache();
 
 const cloudflareIpv4List = getCloudflareIpv4List();
@@ -17,14 +26,6 @@ const upstreamServers = getUpstreamServers();
 
 const cloudflareIpv4CfstList = getCloudflareIpv4CfstList();
 const cloudflareIpv6CfstList = getCloudflareIpv6CfstList();
-
-const CONFIG = {
-    port: 53,
-    host: '0.0.0.0',
-    timeout: 5000,
-    retryCount: 2,
-    disableIPV6: false,
-};
 
 const LOGCONFIG = {
     //minute: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55],
@@ -355,8 +356,12 @@ async function handleUdpQuery(message, rinfo) {
             response.originalAnswers = tempAnswers;
 
             if (newCache) {
-                console.log('saving ' + type + ' cache for: ' + '\x1b[32m' + name + '\x1b[0m' + ', return ' + '\x1b[36m' + 'replaced' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m');
-                saveReplacedCache(type, name, newAnswers);
+                if (CONFIG.disableCache == false) {
+                    console.log('saving ' + type + ' cache for: ' + '\x1b[32m' + name + '\x1b[0m' + ', return ' + '\x1b[36m' + 'replaced' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m');
+                    saveReplacedCache(type, name, newAnswers);
+                } else {
+                    console.log('The ' + type + ' query ' + '\x1b[32m' + name + '\x1b[0m' + ' is a cloudflare query but the cache is disabled, return ' + '\x1b[36m' + 'replaced' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m' + ' with no cache saving.');
+                }
             } else {
                 console.log('hit ' + type + ' cache: ' + '\x1b[32m' + name + '\x1b[0m' + ', return ' + '\x1b[34m' + 'cached' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m');
             }
@@ -535,6 +540,16 @@ function saveReplacedCache(type, name, data) {
 }
 
 function loadReplacedCache() {
+    if (CONFIG.disableCache == true) {
+      console.log('Cache is disabled by CONFIG.');
+      let replacedCache = {
+          A: {},
+          AAAA: {},
+      };
+
+      return replacedCache;
+    }
+
     const constants = fs.constants;
     const cachePath = path.join(__dirname, 'cache');
 
