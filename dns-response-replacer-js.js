@@ -616,7 +616,15 @@ function loadReplacedCache() {
 
         return json;
     } catch (err) {
-        console.error('读取文件时发生错误：', err.message);
+        CONFIG.disableCache = true;
+        console.error('读取文件时发生错误，缓存功能将被禁用：', err.message);
+
+        let replacedCache = {
+            A: {},
+            AAAA: {},
+        };
+
+        return replacedCache;
     }
 }
 
