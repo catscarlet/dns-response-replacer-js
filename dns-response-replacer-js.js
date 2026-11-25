@@ -59,6 +59,7 @@ function logMessage() {
     const now = new Date();
     console.log(`[${now.toISOString()}] Schedule log:`);
     printDnsInfo();
+    checkCacheStatus();
 }
 
 async function printDnsInfo() {
@@ -67,6 +68,12 @@ async function printDnsInfo() {
         console.log('System DNS currently in use:', dnsInfo);
     } catch (err) {
         console.error('错误:', err);
+    }
+}
+
+function checkCacheStatus() {
+    if (CONFIG.disableCache == true) {
+        console.error('Cache is DISABLED');
     }
 }
 
@@ -643,7 +650,9 @@ udpServer.on('error', (err) => {
 });
 
 udpServer.bind(CONFIG.port, CONFIG.host);
+
 printDnsInfo();
+checkCacheStatus();
 
 process.on('SIGINT', () => {
     logJob.cancel();
