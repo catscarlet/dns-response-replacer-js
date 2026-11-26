@@ -73,7 +73,7 @@ async function printDnsInfo() {
 
 function checkCacheStatus() {
     if (CONFIG.disableCache == true) {
-        console.error('Cache is DISABLED');
+        console.error('Cache is ' + '\x1b[33m' + 'DISABLED' + '\x1b[0m');
     }
 }
 
@@ -367,7 +367,7 @@ async function handleUdpQuery(message, rinfo) {
                     console.log('saving ' + type + ' cache for: ' + '\x1b[32m' + name + '\x1b[0m' + ', return ' + '\x1b[36m' + 'replaced' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m');
                     saveReplacedCache(type, name, newAnswers);
                 } else {
-                    console.log('The ' + type + ' query ' + '\x1b[32m' + name + '\x1b[0m' + ' is a cloudflare query but the cache is disabled, return ' + '\x1b[36m' + 'replaced' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m' + ' with no cache saving.');
+                    console.log('The ' + type + ' query ' + '\x1b[32m' + name + '\x1b[0m' + ' is a cloudflare query but the cache is disabled, return ' + '\x1b[36m' + 'replaced' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m' + ' with ' + '\x1b[33m' + 'no cache saving.' + '\x1b[0m');
                 }
             } else {
                 console.log('hit ' + type + ' cache: ' + '\x1b[32m' + name + '\x1b[0m' + ', return ' + '\x1b[34m' + 'cached' + '\x1b[0m' + ' answer: ' + '\x1b[32m' + JSON.stringify(response.answers) + '\x1b[0m' + ' to ' + '\x1b[35m' + rinfo.address + '\x1b[0m');
@@ -548,13 +548,13 @@ function saveReplacedCache(type, name, data) {
 
 function loadReplacedCache() {
     if (CONFIG.disableCache == true) {
-      console.log('Cache is disabled by CONFIG.');
-      let replacedCache = {
-          A: {},
-          AAAA: {},
-      };
+        console.log('Cache is ' + '\x1b[33m' + 'DISABLED' + '\x1b[0m' + ' by CONFIG.');
+        let replacedCache = {
+            A: {},
+            AAAA: {},
+        };
 
-      return replacedCache;
+        return replacedCache;
     }
 
     const constants = fs.constants;
